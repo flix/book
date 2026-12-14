@@ -365,8 +365,10 @@ def show(c: Ref[Int32, r]): Unit \ { Read[r], IO } = println(Ref.get(c))
 
 Note: A signature must name exactly the heap effects of the function: the
 compiler rejects both a missing and an unused `Read[r]` or `Write[r]`. A function
-that only uses a region inside a `region rc { ... }` block is unaffected. See
-[Regions](./regions.md) for details.
+that only uses a region inside a `region rc { ... }` block is unaffected. The
+global region, `Global`, is not `IO`: reading or writing global data, such as a
+`Ref[Int32, Global]` or a Java array, has the effects `Read[Global]` and
+`Write[Global]`. See [Regions](./regions.md) for details.
 
 ## Java Types Must Be Imported
 

@@ -93,14 +93,13 @@ and `toString` above are pure.
 
 Regions and all memory associated with them cannot outlive their lexical scope.
 
-Consider the following program:
+Consider the following function:
 
 ```flix
-def main(): Unit \ IO =
-    let escaped = region rc {
+def escape(): Array[Int32, r] =
+    region rc {
         Array#{1, 2, 3} @ rc
-    };
-    println(escaped)
+    }
 ```
 
 Here we allocate the `Array#{1, 2, 3}` in the region `rc` and try to return it
@@ -108,13 +107,16 @@ outside of its enclosing scope. The Flix compiler detects such escape violations
 and reports an error:
 
 ```
-❌ -- Type Error ----------------------------
+-- Type Error [E6794] -------------------------------------------- src/Main.flix
 
->> The region variable 'rc' escapes its scope.
+>> Unable to unify the types: 'r' and 'rc'.
 
-2 |>     let escaped = region rc {
-3 |>         Array#{1, 2, 3} @ rc
-4 |>     };
+2 |     region rc {
+3 |         Array#{1, 2, 3} @ rc
+4 |     }
 
-region variable escapes.
+mismatched types.
+
+Type One: Array[Int32, r]
+Type Two: Array[Int32, rc]
 ```

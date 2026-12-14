@@ -76,7 +76,7 @@ handler. For example:
 
 ```flix
 mod Emit {
-    pub eff Emit[t] {
+    eff Emit[t] {
         def emit(x: t): Unit
     }
 

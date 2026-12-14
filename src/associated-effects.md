@@ -31,7 +31,7 @@ it tracked by the type and effect system. We would like to write:
 
 ```flix
 pub eff DivByZero {
-    pub def raise(): Void
+    def raise(): Void
 }
 
 instance Dividable[Int32] {
@@ -43,13 +43,18 @@ instance Dividable[Int32] {
 But unfortunately this does not quite work:
 
 ```
-❌ -- Type Error --------------------------------------------------
+-- Instance Error [E2518] ---------------------------------------- src/Main.flix
 
->> Mismatched signature 'div' required by 'Dividable'.
+>> Mismatched signature 'div' in instance declaration for trait 'Dividable'.
 
 14 |     pub def div(x: Int32, y: Int32): Int32 \ DivByZero = 
                  ^^^
-...
+                 signature mismatch
+
+Expected: Int32 -> (Int32 -> Int32) with Dividable[Int32]
+Actual:   Int32 -> (Int32 -> Int32 \ DivByZero) with Dividable[Int32]
+
+Explanation: The implementation must match the signature declared in the trait.
 ```
 
 The problem, as the compiler explains, is that the definition of `div` in the
@@ -73,7 +78,7 @@ and we re-implement the instances for `Float32` and `Int32`:
 
 ```flix
 instance Dividable[Float32] {
-    type Aef = { Pure } // No exception, div-by-zero yields NaN.
+    type Aef = {} // No exception, div-by-zero yields NaN.
     pub def div(x: Float32, y: Float32): Float32 = x / y
 }
 
@@ -154,7 +159,7 @@ With the updated `ForEach` trait, we can implement it for both `List[t]` and
 ```flix
 instance ForEach[List[t]] {
     type Elm = t
-    type Aef = { Pure }
+    type Aef = {}
     pub def forEach(f: t -> Unit \ ef, x: List[t]): Unit \ ef = List.forEach(f, x)
 }
 ```

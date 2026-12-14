@@ -338,6 +338,38 @@ the effect, never on an operation. Call operations as `Emit.emit(x)` and write
 handlers as `with handler Emit`, both without type arguments. See [Polymorphic
 Effects](./polymorphic-effects.md) for details.
 
+## A Region Is Not an Effect
+
+Older versions of Flix used a region as the effect of reading from and writing
+to its memory. This is **no longer the case**. Reading from a region `r` has the
+effect `Read[r]`, and writing to it, or allocating in it, has the effect
+`Write[r]`.
+
+&#x274C; **Old (no longer valid):**
+
+```
+def mk(rc: Region[r]): Ref[Int32, r] \ r = Ref.fresh(rc, 0)       // Wrong -- Outdated
+def get(c: Ref[Int32, r]): Int32 \ r = Ref.get(c)                 // Wrong -- Outdated
+def inc(c: Ref[Int32, r]): Unit \ r = Ref.put(Ref.get(c) + 1, c)  // Wrong -- Outdated
+def show(c: Ref[Int32, r]): Unit \ r + IO = println(Ref.get(c))   // Wrong -- Outdated
+```
+
+&#x2705; **Current (correct, as of Flix 0.82.0):**
+
+```flix
+def mk(rc: Region[r]): Ref[Int32, r] \ Write[r] = Ref.fresh(rc, 0)
+def get(c: Ref[Int32, r]): Int32 \ Read[r] = Ref.get(c)
+def inc(c: Ref[Int32, r]): Unit \ { Read[r], Write[r] } = Ref.put(Ref.get(c) + 1, c)
+def show(c: Ref[Int32, r]): Unit \ { Read[r], IO } = println(Ref.get(c))
+```
+
+Note: A signature must name exactly the heap effects of the function: the
+compiler rejects both a missing and an unused `Read[r]` or `Write[r]`. A function
+that only uses a region inside a `region rc { ... }` block is unaffected. The
+global region, `Global`, is not `IO`: reading or writing global data, such as a
+`Ref[Int32, Global]` or a Java array, has the effects `Read[Global]` and
+`Write[Global]`. See [Regions](./regions.md) for details.
+
 ## Java Types Must Be Imported
 
 In Flix, Java classes must always be imported before they can be used. You cannot

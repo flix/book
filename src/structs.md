@@ -53,7 +53,7 @@ We can create an instance of the `Person` struct as follows:
 mod Person {
     // ... the struct, as above ...
 
-    pub def mkLuckyLuke(rc: Region[r]): Person[r] \ r =
+    pub def mkLuckyLuke(rc: Region[r]): Person[r] \ Write[r] =
         new Person @ rc { name = "Lucky Luke", age = 30, height = 185 }
 }
 ```
@@ -79,7 +79,7 @@ We can read and write fields of a struct using the field access operator `->`. F
 mod Person {
     // ... the struct, as above ...
 
-    pub def birthday(p: Person[r]): Unit \ r =
+    pub def birthday(p: Person[r]): Unit \ { Read[r], Write[r] } =
         p->age = p->age + 1;
         if(p->age < 18) {
             p->height = p->height + 10
@@ -205,7 +205,7 @@ If we try to modify an immutable field:
 mod User {
     // ... the struct, as above ...
 
-    pub def changeId(u: User[r]): Unit \ r =
+    pub def changeId(u: User[r]): Unit \ Write[r] =
         u->id = 0
 }
 ```
@@ -251,7 +251,7 @@ However, since a `MutList` can be changed, we can write:
 mod Book {
     // ... the struct, as above ...
 
-    pub def addAuthor(a: String, b: Book[r]): Unit \ r =
+    pub def addAuthor(a: String, b: Book[r]): Unit \ { Read[r], Write[r] } =
         MutList.push(a, b->authors)
 }
 ```
@@ -281,7 +281,7 @@ mod Tree {
     // ... the struct, as above ...
 
     // A function to search the tree `t` for the given key `k`.
-    pub def search(k: k, t: Tree[k, v, r]): Option[v] \ r with Order[k] =
+    pub def search(k: k, t: Tree[k, v, r]): Option[v] \ Read[r] with Order[k] =
         match (Order.compare(k, t->key)) {
             case Comparison.EqualTo  => Some(t->value)
             case Comparison.LessThan =>

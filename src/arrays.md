@@ -9,8 +9,8 @@ In Flix, the type of an array is `Array[t, r]` where `t` is the type of its
 elements and `r` is its region. Like all mutable memory in Flix, every array
 must belong to some region. Reading from and writing to arrays are _effectful_
 operations. For example, reading an element from an array of type `Array[t, r]`
-has the effect `r`. Likewise, creating an array in a region is also an effectful
-operation.
+has the effect `Read[r]`. Likewise, creating an array in a region is also an
+effectful operation: it has the effect `Write[r]`.
 
 Arrays are _always_ unboxed. For example, an array of type `Array[Int32, r]` is
 represented as a sequence of primitive 32-bit integers, i.e., in JVM

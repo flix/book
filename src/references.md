@@ -11,7 +11,7 @@ In Flix, the type of a reference is `Ref[t, r]` where `t` is the type of the
 element and `r` is its region. Like all mutable memory in Flix, every reference
 must belong to some region. Reading from and writing to a reference are
 _effectful_ operations. For example, reading the value of a reference `Ref[t, r]`
-has effect `r`.
+has effect `Read[r]`.
 
 The `Ref.fresh(rc, e)` operation allocates a reference cell in a region of the heap
 and returns its location, the `Ref.get` operation dereferences a location and
@@ -70,17 +70,17 @@ the cell and increment its value three times. Hence the program prints `3`.
 We can use references to implement a simple counter:
 
 ```flix
-enum Counter[r: Region] { // The Region here is a type-kind
+enum Counter[r: Region] { // Region is the kind of r
     case Counter(Ref[Int32, r])
 }
 
-def newCounter(rc: Region[r]): Counter[r] \ r = Counter.Counter(Ref.fresh(rc, 0))
+def newCounter(rc: Region[r]): Counter[r] \ Write[r] = Counter.Counter(Ref.fresh(rc, 0))
 
-def getCount(c: Counter[r]): Int32 \ r =
+def getCount(c: Counter[r]): Int32 \ Read[r] =
     let Counter.Counter(l) = c;
     Ref.get(l)
 
-def increment(c: Counter[r]): Unit \ r =
+def increment(c: Counter[r]): Unit \ { Read[r], Write[r] } =
     let Counter.Counter(l) = c;
     Ref.put(Ref.get(l) + 1, l)
 
@@ -97,8 +97,9 @@ def main(): Unit \ IO =
 Here the `Counter` data type has a region type parameter. This is required since
 the counter internally uses a reference that requires a region. Hence `Counter`s
 are also scoped. Note that the `newCounter` function requires a region handle to
-create a new `Counter`. Moreover, note that the functions `getCount` and
-`increment` both have the `r` effect.
+create a new `Counter`. Moreover, note that `getCount` has the effect `Read[r]`,
+whereas `increment` has both `Read[r]` and `Write[r]` since it reads the counter
+and then updates it.
 
 ## Aliasing and References to References
 

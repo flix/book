@@ -112,16 +112,25 @@ instance ForEach[MutList[t, r]] {
 But Flix reports:
 
 ```
-❌ -- Type Error -------------------------------------------------- 
+-- Type Error [E6216] -------------------------------------------- src/Main.flix
 
->> Unable to unify the effect formulas: 'ef' and 'ef + r'.
+>> Unexpected effect 'Read' in function declared as {'ef'}.
+
+8 |     pub def forEach(f: t -> Unit \ ef, x: MutList[t, r]): Unit \ ef = 
+                                                                     ^^
+                                                                     function declared as {'ef'}
 
 9 |         MutList.forEach(f, x)
             ^^^^^^^^^^^^^^^^^^^^^
-            mismatched effect formulas.
+            'Read' used here
+
+Explanation: The function is explicitly declared as {'ef'},
+meaning it may not perform other effects. Since 'Read' is another effect,
+it cannot be used in this function. To fix this, either add Read to {'ef'}
+or remove the use of 'Read' inside the function.
 ```
 
-The problem is that `MutList.forEach` has an effect in the region `r`, but the
+The problem is that `MutList.forEach` has the effect `Read[r]`, but the
 signature of `forEach` in the trait only permits the `ef` effect from the
 function `f`. 
 
@@ -155,8 +164,8 @@ and
 ```flix
 instance ForEach[MutList[t, r]] {
     type Elm = t
-    type Aef = { r }
-    pub def forEach(f: t -> Unit \ ef, x: MutList[t, r]): Unit \ ef + r = 
+    type Aef = Read[r]
+    pub def forEach(f: t -> Unit \ ef, x: MutList[t, r]): Unit \ ef + Read[r] = 
         MutList.forEach(f, x)
 }
 ```

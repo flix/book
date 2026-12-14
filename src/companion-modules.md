@@ -64,7 +64,7 @@ mod Point {
         mut y: Int32
     }
 
-    pub def area(p: Point[r]): Int32 \ r = p->x * p->y
+    pub def area(p: Point[r]): Int32 \ Read[r] = p->x * p->y
 }
 ```
 

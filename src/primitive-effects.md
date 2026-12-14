@@ -3,9 +3,9 @@
 > **Note:** This page is slightly updated and pending a rewrite.
 
 Flix comes with a collection of pre-defined primitive effects. Unlike algebraic
-and heap effects, primitive effects cannot be handled and never go out of scope.
-A primitive effect represents a side-effect that happens on the machine. It
-cannot be undone or reinterpreted.
+effects, primitive effects cannot be handled, and unlike heap effects, they
+never go out of scope. A primitive effect represents a side-effect that happens
+on the machine. It cannot be undone or reinterpreted.
 
 The most important primitive effect is the `IO` effect.
 

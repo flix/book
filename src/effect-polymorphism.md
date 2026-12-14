@@ -48,8 +48,8 @@ and `IO`.
 In Flix, we can express a function that has a heap effect:
 
 ```flix
-def nth(i: Int32, a: Array[t, r]): Option[a] \ r = ....
-                                            // ^ heap effect
+def nth(i: Int32, a: Array[t, r]): Option[t] \ Read[r] = ....
+                                            // ^^^^^^^ heap effect
 ```
 
 Here the `nth` function has a heap effect in the region `r`.
@@ -59,11 +59,11 @@ We can also write functions that mix different effects:
 ```flix
 use Time.Clock
 
-def strange(a: Array[t, r]): Unit \ r + { Clock, Http, IO }
-                                 // ^^^^^^^^^^^^^^^^^^^^^^^ a mixture of effects
+def strange(a: Array[t, r]): Unit \ { Read[r], Clock, Http, IO }
+                                 // ^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a mixture of effects
 ```
 
-This function has a heap effect `r` and three effects: `Clock`, `Http`, and `IO`.
+This function has the heap effect `Read[r]` and three effects: `Clock`, `Http`, and `IO`.
 
 ## Higher-Order Functions
 

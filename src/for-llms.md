@@ -492,7 +492,7 @@ mod Color {
 
 ```flix
 mod Color {
-    pub enum Color {
+    enum Color {
         case Red,
         case Green,
         case Blue
@@ -503,9 +503,11 @@ mod Color {
 ```
 
 Note: The companion must be the **first** declaration inside its module,
-otherwise the compiler emits a `CompanionMustBeFirst` error. The same rule
-applies to struct, effect, and trait companions. See
-[Companion Modules](./companion-modules.md) for details.
+otherwise the compiler emits a `CompanionMustBeFirst` error. A companion is
+`pub` exactly when its module is: write `mod Color { enum Color ... }` or
+`pub mod Color { pub enum Color ... }`. The same rules apply to struct, effect,
+and trait companions. See [Companion Modules](./companion-modules.md) for
+details.
 
 ## A Module Is Declared Once
 

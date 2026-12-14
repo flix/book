@@ -2,7 +2,7 @@
 
 - [ToString is not defined on 'a'](#tostring-is-not-defined-on-a)
 - [Records and Complex Instances](#records-and-complex-instances)
-- [Expected kind 'Bool or Effect' here, but kind 'Type' is used](#expected-kind-bool-or-effect-here-but-kind-type-is-used)
+- [Unexpected kind: expected an effect but found a type](#unexpected-kind-expected-an-effect-but-found-a-type)
 - [Mismatched type arguments for effect](#mismatched-type-arguments-for-effect)
 
 ## ToString is not defined on 'a'
@@ -82,7 +82,7 @@ instance Eq[Person] {
 }
 ```
 
-## Expected kind 'Bool or Effect' here, but kind 'Type' is used
+## Unexpected kind: expected an effect but found a type
 
 Given the program:
 
@@ -95,24 +95,25 @@ enum A[a, b, ef] {
 The Flix compiler reports:
 
 ```
-❌ -- Kind Error -----------------------------------------------
+-- Kind Error [E3435] -------------------------------------------- src/Main.flix
 
->> Expected kind 'Bool or Effect' here, but kind 'Type' is used.
+>> Unexpected kind: expected an effect but found a type.
 
 2 |     case A(a -> b \ ef)
                         ^^
-                        unexpected kind.
+                        expected an effect, not a type
 
-Expected kind: Bool or Effect
-Actual kind:   Type
+Explanation: Types and effects are different kinds. A type like
+'Int32' has kind 'Type', while an effect like 'IO' has kind 'Eff'.
+A type cannot be used where an effect is expected.
 ```
 
 This is because Flix assumes every un-annotated type variable to have kind
 `Type`. However, in the above case `a` and `b` should have kind `Type`, but `ef`
-should have kind `Bool`. We can make this explicit like so:
+should have kind `Eff`. We can make this explicit like so:
 
 ```flix
-enum A[a: Type, b: Type, ef: Bool] {
+enum A[a: Type, b: Type, ef: Eff] {
     case A(a -> b \ ef)
 }
 ```

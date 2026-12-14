@@ -278,13 +278,14 @@ def main(): Unit \ IO =
 The Flix compiler emits the error message:
 
 ```
--- Safety Error -------------------------------------------------- 
+-- Type Error [E6469] -------------------------------------------- src/Main.flix
 
->> Illegal spawn effect: 'Ask'. 
+>> Unable to unify the effect formulas: 'Ask' and '{}'.
 
->> A spawn expression must be pure or have a primitive effect.
+7 |         spawn Ask.ask() @ rc
+                  ^^^^^^^^^
+                  mismatched effect formulas.
 
-7 |         spawn do Ask.ask() @ rc
-                  ^^^^^^^^^^^^
-                  illegal effect.
+Type One: Ask
+Type Two: {}
 ```

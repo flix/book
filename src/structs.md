@@ -28,7 +28,7 @@ A struct is declared inside a module of the same name — its
 
 ```flix
 mod Person {
-    pub struct Person[r] {
+    struct Person[r] {
         name: String,
         mut age: Int32,
         mut height: Int32
@@ -117,7 +117,7 @@ For example, if we write:
 
 ```flix
 mod Point {
-    pub struct Point[r] {
+    struct Point[r] {
         x: Int32,
         y: Int32
     }
@@ -127,7 +127,7 @@ def area(p: Point[r]): Int32 =
     p->x * p->y
 ```
 
-The Flix compiler emits two errors:
+The Flix compiler rejects both field accesses:
 
 ```
 -- Resolution Error [E3574] -------------------------------------- src/Main.flix
@@ -151,7 +151,7 @@ Instead, we should define the `area` function _inside_ the companion module:
 
 ```flix
 mod Point {
-    pub struct Point[r] {
+    struct Point[r] {
         x: Int32,
         y: Int32
     }
@@ -188,7 +188,7 @@ For example, we can define a struct to represent a user:
 
 ```flix
 mod User {
-    pub struct User[r] {
+    struct User[r] {
         id: Int32,
         mut name: String,
         mut email: String
@@ -236,7 +236,7 @@ For example, we can define a struct:
 
 ```flix
 mod Book {
-    pub struct Book[r] {
+    struct Book[r] {
         title: String,
         authors: MutList[String, r]
     }
@@ -265,7 +265,7 @@ We can define a struct for a binary search tree that is recursive and polymorphi
 
 ```flix
 mod Tree {
-    pub struct Tree[k, v, r] {
+    struct Tree[k, v, r] {
         key: k,
         mut value: v,
         mut left: Option[Tree[k, v, r]],

@@ -8,7 +8,7 @@ For example:
 
 ```flix
 mod Color {
-    pub enum Color {
+    enum Color {
         case Red,
         case Green,
         case Blue
@@ -25,6 +25,9 @@ or as `Color.Color.Red`.
 The companion must appear before any other declaration inside its module.
 Otherwise the compiler raises an error.
 
+A companion is public exactly when its module is: the companion of a `pub mod`
+must be `pub`, and the companion of a private module cannot be.
+
 ## Enum Companions
 
 When an enum is declared as the companion of its module, the type and its
@@ -32,7 +35,7 @@ cases are automatically available throughout the module:
 
 ```flix
 mod Color {
-    pub enum Color {
+    enum Color {
         case Red,
         case Green,
         case Blue
@@ -59,7 +62,7 @@ For example:
 
 ```flix
 mod Point {
-    pub struct Point[r] {
+    struct Point[r] {
         x: Int32,
         mut y: Int32
     }
@@ -95,7 +98,7 @@ the companion module to store functionality that is related to the trait:
 
 ```flix
 mod Addable {
-    pub trait Addable[t] {
+    trait Addable[t] {
         pub def add(x: t, y: t): t
     }
 

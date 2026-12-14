@@ -59,17 +59,17 @@ Here is an example of sending and receiving a message
 over a channel:
 
 ```flix
-def main(): Int32 \ { Chan, NonDet, IO } = region rc {
+def main(): Unit \ { Chan, NonDet, IO } = region rc {
     let (tx, rx) = Channel.unbuffered();
     spawn Channel.send(42, tx) @ rc;
-    Channel.recv(rx)
+    Channel.recv(rx) |> println
 }
 ```
 
 Here the `main` function creates an unbuffered
 channel which returns `Sender` `tx` and a `Receiver` `rx` channels,
-spawns the `send` function, and waits
-for a message from the channel.
+spawns the `send` function, waits
+for a message from the channel, and prints it.
 
 As the example shows, a channel consists of two end points:
 the _Sender_ and the _Receiver_. As one would expect,
@@ -115,18 +115,17 @@ We can achieve this with a _default case_ as shown
 below:
 
 ```flix
-def main(): String \ { Chan, NonDet } = region rc {
+def main(): Unit \ { Chan, NonDet, IO } =
     let (_, rx1) = Channel.buffered(1);
     let (_, rx2) = Channel.buffered(1);
     select {
         case _ <- recv(rx1) => "one"
         case _ <- recv(rx2) => "two"
         case _             => "default"
-    }
-}
+    } |> println
 ```
 
-Here a message is never sent to `r1` nor `r2`.
+Here a message is never sent to `rx1` nor `rx2`.
 The `select` expression tries all cases, and if no
 channel is ready, it immediately selects the default
 case.

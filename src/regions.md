@@ -71,7 +71,7 @@ that allocates and returns a mutable data structure.
 For example, here is the `List.toMutDeque` function:
 
 ```flix
-def toMutDeque(rc: Region[r], l: List[a]): MutDeque[a, r] \ r =
+def toMutDeque(rc: Region[r], l: List[a]): MutDeque[a, r] \ { Read[r], Write[r] } =
     let d = MutDeque.empty(rc);
     foreach (x <- l) {
         MutDeque.pushBack(x, d)
@@ -82,6 +82,12 @@ def toMutDeque(rc: Region[r], l: List[a]): MutDeque[a, r] \ r =
 The function takes a region handle `rc`, allocates a new mutable deque
 (`MutDeq`) in the given region, inserts all elements of the list `l` in the
 deque, and returns it.
+
+Reading from a region `r` has the effect `Read[r]`, and writing to it, or
+allocating in it, has the effect `Write[r]`. Here `toMutDeque` has both: it
+allocates the deque, and `MutDeque.pushBack` reads and writes it. When the scope
+of a region ends, its `Read` and `Write` effects are gone, which is why `sort`
+and `toString` above are pure.
 
 ## Regions are Scoped
 

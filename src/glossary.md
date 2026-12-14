@@ -20,7 +20,8 @@ trait instances can have different associated effects.
 fail at runtime. 
 
 ***Effect.*** Flix supports three types of effects: built-in effects (e.g.
-`IO` and `NonDet`), region-based effects, and user-defined effects.
+`IO` and `NonDet`), heap effects (`Read[r]` and `Write[r]`, where `r` is a
+region), and user-defined effects.
 
 ***Effect Cast.*** A cast that changes the _effect_ of an expression.
 

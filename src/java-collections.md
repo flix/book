@@ -1,71 +1,65 @@
 # Java Collections
 
-Flix has support for conversion from and to Java collections. 
-
-In the following, we use the following import aliases:
-
-```flix
-import java.util.{List => JList}
-import java.util.{LinkedList => JLinkedList}
-import java.util.{ArrayList => JArrayList}
-import java.util.{Set => JSet}
-import java.util.{TreeSet => JTreeSet}
-import java.util.{Map => JMap}
-import java.util.{TreeMap => JTreeMap}
-```
-
-The following functions are available in the
-[Adaptor](https://api.flix.dev/Adaptor.html) module: 
+The [JVM package](./jvm-package.md) converts between Flix collections and Java
+collections with its `toJava` and `fromJava` functions.
 
 ## Flix to Java
 
-The following functions _convert_ Flix collections to Java collections:
+The `toJava` function converts a Flix collection to a Java collection:
 
 ```flix
-///
-/// Lists
-///
-def toList(ma: m[a]): JList[a] \ { Aef[m], IO } with Foldable[m]
-def toArrayList(ma: m[a]): JArrayList[a] \ { Aef[m], IO } with Foldable[m]
-def toLinkedList(ma: m[a]): JLinkedList[a] \ { Aef[m], IO } with Foldable[m]
+use jvm::ToJava.toJava
 
-///
-/// Sets
-///
-def toSet(ma: m[a]): JSet[a] \ { Aef[m], IO } with Order[a], Foldable[m]
-def toTreeSet(ma: m[a]): JTreeSet[a] \ { Aef[m], IO } with Order[a], Foldable[m]
-
-///
-/// Maps
-///
-def toMap(m: Map[k, v]): JMap[k, v] \ IO with Order[k]
-def toTreeMap(m: Map[k, v]): JTreeMap[k, v] \ IO with Order[k]
+def main(): Unit \ IO =
+    let l = toJava(List#{"a", "b", "c"});     // java.util.List[String]
+    let s = toJava(Set#{1, 2, 3});            // java.util.Set[Int32]
+    let m = toJava(Map#{"a" => 1, "b" => 2}); // java.util.Map[String, Int32]
+    println(l.get(0));
+    println(s.contains(2));
+    println(m.get("b"))
 ```
 
-Each function constructs a new collection and copies all its elements into it.
-Hence each operation takes at least linear time. The result is a normal Java
-collection (which can be modified). 
+The function constructs a new Java collection and copies the elements into it.
+Hence it takes at least linear time and has the `IO` effect. The result is a
+normal Java collection (which can be modified).
+
+A Flix `Set` becomes a `TreeSet` and a Flix `Map` becomes a `TreeMap`. Both are
+ordered by the `Order` instance of the Flix elements or keys.
 
 ## Java to Flix
 
-The following functions _convert_ Java collections to Flix collections:
+The `fromJava` function converts a Java collection to a Flix collection:
 
 ```flix
-/// Lists
-def fromList(l: JList[a]): List[a]
+use jvm::FromJava.fromJava
+import java.util.{List => JList}
+import java.util.{Set => JSet}
+import java.util.{Map => JMap}
 
-/// Sets
-def fromSet(l: JSet[a]): Set[a] with Order[a]
-
-/// Maps
-def fromMap(m: JMap[k, v]): Map[k, v] with Order[k]
+def main(): Unit \ IO =
+    let l: List[String] = fromJava(JList.of("a", "b", "c"));
+    let s: Set[Int32] = fromJava(JSet.of(1, 2, 3));
+    let m: Map[String, Int32] = fromJava(JMap.of("a", 1, "b", 2));
+    println(l);
+    println(s);
+    println(m)
 ```
 
-Each function constructs a new Flix collection from a Java Collection. Hence
-each operation takes at least linear time. Note that for `Set` and `Map`, the
-Flix collections use the `Order[a]` instance defined on `a`. This may not be the
-same ordering as used by Java. 
+The program prints:
 
-> **Warning:** Converting Flix and/or Java collections with primitive values
-> requires extra care. In particular, values must be manually boxed or unboxed
-> before any conversion.
+```
+a :: b :: c :: Nil
+Set#{1, 2, 3}
+Map#{a => 1, b => 2}
+```
+
+We write the type of each result, because it selects the conversion: a
+`java.util.List` can become a `List`, a `Chain`, or a `Vector`.
+
+The function constructs a new Flix collection from the Java collection. Hence it
+takes at least linear time. It has the `IO` effect, because a Java collection can
+change. Note that a Flix `Set` or `Map` uses the `Order` instance of its elements
+or keys. This may not be the same ordering as used by Java.
+
+> **Note:** Both functions convert one layer. For example, `toJava` turns a
+> `List[List[Int32]]` into a Java list of Flix lists.

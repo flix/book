@@ -67,7 +67,7 @@ import java.lang.Thread
 def main(): Unit \ IO =
     let t = new Thread {
         def new(): Thread \ IO = super("my-thread")
-        def run(_this: Thread): Unit \ IO =
+        def $run(_this: Thread): Unit \ IO =
             println("Hello from ${Thread.currentThread().getName()}")
     };
     t.start()

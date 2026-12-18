@@ -417,7 +417,7 @@ def area(w: Int32, h: Int32): Int32 =
 import java.lang.Math
 
 def area(w: Int32, h: Int32): Int32 =
-    unsafe Math.abs(w * h)
+    Math.abs(w * h)
 ```
 
 Similarly, object methods are called with regular dot syntax:
@@ -436,13 +436,72 @@ def getLength(f: ##java.io.File): Int64 =        // Wrong -- Outdated
 import java.io.File
 
 def getLength(f: File): Int64 =
-    unsafe f.length()
+    unsafe IO { f.length() }
 ```
 
 Note: Import the class at the top level and then call methods with standard dot
-syntax. Use `unsafe` blocks only when you know the Java method is pure. All Java
-interop has the `IO` effect by default. See [Calling Methods](./calling-methods.md)
-for more details.
+syntax. Use an `unsafe IO { ... }` block only when you know the Java method is
+pure. All Java interop has the `IO` effect by default. See
+[Calling Methods](./calling-methods.md) for more details.
+
+## No `Object`, `Box`, `ToJava`, `ToFlix`, or `Adaptor` Modules
+
+Older versions of Flix had the modules `Object`, `Box`, `ToJava`, `ToFlix`, and
+`Adaptor` in the Standard Library. This is **no longer the case**. A `null` check
+uses the Java class `java.util.Objects`, and boxing uses the functions of the
+primitive type.
+
+&#x274C; **Old (no longer valid):**
+
+```
+def isMissing(s: String): Bool = Object.isNull(s) // Wrong -- Outdated
+def box(x: Int32): Integer = Box.box(x)           // Wrong -- Outdated
+def unbox(x: Integer): Int32 = Box.unbox(x)       // Wrong -- Outdated
+```
+
+&#x2705; **Current (correct, as of Flix 0.82.2):**
+
+```flix
+import java.lang.Integer
+import java.util.Objects
+
+def isMissing(s: String): Bool = Objects.isNull(s)
+def box(x: Int32): Integer = Int32.valueOf(x)
+def unbox(x: Integer): Int32 = Int32.intValue(x)
+```
+
+The conversions between Flix and Java values are in the `flix/jvm` package:
+
+&#x274C; **Old (no longer valid):**
+
+```
+def flixList(l: JList[String]): List[String] = ToFlix.toFlix(l)        // Wrong -- Outdated
+def flixList(l: JList[String]): List[String] = Adaptor.fromList(l)     // Wrong -- Outdated
+def javaList(l: List[String]): JList[String] \ IO = Adaptor.toList(l)  // Wrong -- Outdated
+```
+
+&#x2705; **Current (correct, as of Flix 0.82.2):**
+
+```flix
+use jvm::FromJava.fromJava
+use jvm::ToJava.toJava
+import java.util.{List => JList}
+
+def flixList(l: JList[String]): List[String] \ IO = fromJava(l)
+def javaList(l: List[String]): JList[String] \ IO = toJava(l)
+```
+
+where `flix.toml` declares:
+
+```toml
+[dependencies]
+"github:flix/jvm" = { version = "0.4.0", mount = "jvm", security = "unrestricted" }
+```
+
+Note: Every primitive type has the pair, e.g. `Int64.valueOf` and
+`Int64.longValue`. The package also has `Null.toOption`, which turns a possible
+`null` into an `Option`. See [The JVM Package](./jvm-package.md) and
+[Java Collections](./java-collections.md).
 
 ## Annotations Are Uppercase
 

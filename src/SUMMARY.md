@@ -67,6 +67,7 @@
   - [Exceptions](./exceptions.md)
   - [Boxing and Unboxing](./boxing-and-unboxing.md)
   - [Java Collections](./java-collections.md)
+  - [The JVM Package](./jvm-package.md)
 - [Fixpoints](./fixpoints.md)
   - [Stratified Negation](./stratified-negation.md)
   - [Local Predicates](./local-predicates.md)

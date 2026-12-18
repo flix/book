@@ -35,6 +35,8 @@ We can also extend classes. For example, we can create a
 `java.lang.Object` where we override the `hashCode` and `toString` methods:
 
 ```flix
+import java.lang.Object
+
 def newObject(): Object \ IO = new Object {
     def hashCode(_this: Object): Int32 = 42
     def toString(_this: Object): String = "Hello World!"
@@ -55,12 +57,12 @@ import java.lang.Thread
 def main(): Unit \ IO =
     let t = new Thread {
         def new(): Thread \ IO = super("my-thread")
-        def run(_this: Thread): Unit \ IO =
+        def $run(_this: Thread): Unit \ IO =
             println("Hello from ${Thread.currentThread().getName()}")
         def toString(_this: Thread): String \ IO =
             "MyThread(" + super.toString() + ")"
     };
-    println(t)
+    println(t.toString())
 ```
 
 Here `super.toString()` calls the `toString` method defined by `Thread` (the

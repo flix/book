@@ -70,6 +70,9 @@ to `plain`. It provides the best balance between flexibility and safety.
 > includes `unrestricted` dependencies can by itself expose us to a supply-chain
 > attack.
 
+A package that exists to call Java, such as the [JVM package](./jvm-package.md),
+must be `unrestricted`, because it imports Java classes.
+
 ## Writing a Library that Needs Effects
 
 If we are the author of a Flix library that requires effects, the best practice is

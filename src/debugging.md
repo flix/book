@@ -15,17 +15,26 @@ def sum(x: Int32, y: Int32): Int32 =
 Unfortunately this does not work:
 
 ```
-❌ -- Type Error -------------------------------------------------- Main.flix
+-- Type Error [E8752] -------------------------------------------- src/Main.flix
 
->> Unable to unify the effect formulas: 'IO' and 'Pure'.
+>> Unexpected effect 'IO' in {} function.
 
-1 |> def sum(x: Int32, y: Int32): Int32 =
-2 |>     let result = x + y;
-3 |>     println("The sum of ${x} and ${y} is ${result}");
-4 |>     result
+1 | def sum(x: Int32, y: Int32): Int32 =
+                                      ^
+                                      function is inferred to be {}
+
+3 |     println("The sum of ${x} and ${y} is ${result}");
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        'IO' used here
+
+Explanation: Functions without an explicit effect annotation are
+inferred to be {}, meaning they may not perform effects. Since 'IO'
+is an effect, it cannot be used in this function. To fix this,
+either add the explicit effect annotation in the signature {IO}
+or remove the use of 'IO' inside the function.
 ```
 
-The problem is that `println` has the `IO`. Hence, we cannot use it to for 
+The problem is that `println` has the `IO` effect. Hence, we cannot use it for
 print debugging inside pure functions. We could make our `sum` function have
 the `IO` effect, but that is rarely what we want. Instead, Flix has a
 built-in debugging facility that allows us to do print-line debugging.

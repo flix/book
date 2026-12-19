@@ -1,8 +1,6 @@
 # Checked Type and Effect Casts
 
-The Flix type and effect system – by design – does not support sub-typing nor
-sub-effecting. To work around these limitations, which are rare in practice,
-Flix has two _safe_ upcast constructs: 
+Flix supports two _safe_ upcast constructs:
 
 - A checked *type* cast: `checked_cast(exp)`, and 
 - A checked *effect* cast `checked_ecast(exp)`.
@@ -27,13 +25,13 @@ def main(): Unit =
 does not compile:
 
 ```
-❌ -- Type Error --------------------------------------------------
+-- Type Error [E7796] -------------------------------------------- src/Main.flix
 
 >> Unexpected type: expected 'java.lang.Object', found 'String'.
 
 5 |     let _: Object = s;
                         ^
-                        expression has unexpected type.
+                        unexpected type
 ```
 
 because in Flix the `String` type is _not_ a subtype of `Object`.
@@ -41,7 +39,7 @@ because in Flix the `String` type is _not_ a subtype of `Object`.
 We can use a checked type cast to safely upcast from `String` to `Object`:
 
 ```flix
-import java.lang.Object;
+import java.lang.Object
 
 def main(): Unit =
     let s = "Hello World";
@@ -65,46 +63,39 @@ let _: String       = checked_cast(null);
 The following program:
 
 ```flix
-def hof(f: Int32 -> Int32 \ IO): Int32 \ IO = f(42)
+def f(): Int32 \ IO = 42
 
-def main(): Int32 \ IO =
-    hof(x -> x + 1)
+def main(): Unit \ IO =
+    println(f())
 ```
 
 does not compile:
 
 ```
-❌ -- Type Error --------------------------------------------------
+-- Type Error [E6217] -------------------------------------------- src/Main.flix
 
->> Expected argument of type 'Int32 -> Int32 \ IO', but got 'Int32 -> Int32'.
+1 | def f(): Int32 \ IO = 42
+                     ^^
+                     Unused effect: 'IO'
 
-4 |     hof(x -> x + 1)
-            ^^^^^^^^^^
-            expected: 'Int32 -> Int32 & Impure \ IO'
-
-The function 'hof' expects its 1st argument to be of type 'Int32 -> Int32 \ IO'.
-
-Expected: Int32 -> Int32 & Impure \ IO
-  Actual: Int32 -> Int32
+Explanation: To fix this, either remove 'IO' from the signature
+or use the effect in the function body
 ```
 
-because in Flix a _pure_ function is _not_ a subtype of an impure function.
-Specifically, the `hof` requires a function with the `IO` effect, but we are
-passing in a pure function. 
+because in Flix a top-level function cannot declare an effect that its body does
+not have. Specifically, `f` is declared with the `IO` effect, but its body is
+pure.
 
 We can use a checked effect cast to safely upcast a pure expression to an
-impure expression: 
+impure expression:
 
 ```flix
-def main(): Int32 \ IO =
-    hof(x -> checked_ecast(x + 1))
+def f(): Int32 \ IO = checked_ecast(42)
 ```
 
-The `checked_ecast` construct allows us to pretend that `x + 1` has the `IO` effect. 
-
-> **Note:** In Flix – as a general rule – higher-order functions should _not_
-> require their function arguments to have a specific effect. Instead they
-> should be effect polymorphic. 
+The `checked_ecast` construct allows us to pretend that `42` has the `IO`
+effect. This is useful when the signature of a function is fixed, for example by
+a trait, but its implementation is pure.
 
 ## Function Types
 
@@ -113,7 +104,7 @@ Neither the `checked_cast` nor the `checked_ecast` constructs work on function t
 For example, the following does not work:
 
 ```flix
-let f: Unit -> ##java.lang.Object = checked_cast(() -> "Hello World")
+let f: Unit -> Object = checked_cast(() -> "Hello World")
 ```
 
 because it tries to cast the function type `Unit -> String` to `Unit ->
@@ -122,7 +113,7 @@ Object`.
 Instead, we should write:
 
 ```flix
-let f: Unit -> ##java.lang.Object = (() -> checked_cast("Hello World"))
+let f: Unit -> Object = (() -> checked_cast("Hello World"))
 ```
 
 because it directly casts `String` to `Object`.

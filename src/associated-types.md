@@ -93,9 +93,9 @@ instance Addable[Set[a]] with Order[a] {
 But while each instance is valid on its own, we cannot have both:
 
 ```
-❌ -- Instance Error -------------------------------------------------- 
+-- Instance Error [E3178] ---------------------------------------- src/Main.flix
 
->> Overlapping instances for 'Addable'.
+>> Overlapping instances of 'Addable' for type 'Set'.
 
 ...
 ```
@@ -104,45 +104,50 @@ If we had such overlapping instances, an expression like `Addable.add(Set#{},
 Set#{})` would become ambiguous: Are we adding two sets? Or are we adding the
 empty set to a set? 
 
-## Example: A `ForEach` Trait
+## Example: The `ForEach` Trait
 
-We can use associated types to define a trait for collections that have a
-`forEach` function: 
+The Standard Library uses associated types to define a trait for collections
+that have a `forEach` function:
 
 ```flix
 trait ForEach[t] {
-    type Elm
-    pub def forEach(f: ForEach.Elm[t] -> Unit \ ef, x: t): Unit \ ef
+    type Elm: Type
+    type Aef: Eff = {}
+    pub def forEach(f: ForEach.Elm[t] -> Unit \ ef, t: t): Unit \ ef + ForEach.Aef[t]
 }
 ```
 
 Here `t` is the type of the collection and the associated type `Elm` is the type
-of its elements. We can implement several instances for `ForEach`. For example,
-we can implement an instance for `List[a]`:
+of its elements. The trait also has an associated effect `Aef`, which we return
+to in [Associated Effects](./associated-effects.md). Since `ForEach` is already
+defined, we do not declare it ourselves.
+
+The Standard Library implements `ForEach` for its collections. For example, the
+instance for `List[a]` is:
 
 ```flix
 instance ForEach[List[a]] {
     type Elm = a
-    pub def forEach(f: a -> Unit \ ef, x: List[a]): Unit \ ef = List.forEach(f, x)
+    pub def forEach(f: a -> Unit \ ef, t: List[a]): Unit \ ef = List.forEach(f, t)
 }
 ```
 
-We can also implement an instance for `Map[k, v]`:
+and the instance for `Map[k, v]` is:
 
 ```flix
 instance ForEach[Map[k, v]] {
     type Elm = (k, v)
-    pub def forEach(f: ((k, v)) -> Unit \ ef, x: Map[k, v]): Unit \ ef = 
-        Map.forEach(k -> v -> f((k, v)), x)
+    pub def forEach(f: ((k, v)) -> Unit \ ef, t: Map[k, v]): Unit \ ef =
+        Map.forEach(k -> v -> f((k, v)), t)
 }
 ```
 
-What is interesting and useful is that we can define the element type to be
-key-value pairs. We need extra parentheses around the argument to `f` because we
-want it to take a pair. 
+What is interesting and useful is that the element type is a key-value pair. We
+need extra parentheses around the argument to `f` because we want it to take a
+pair.
 
-We can implement an instance for `String` where we can iterate through each
-individual character: 
+There is no instance for `String`, but we can implement one that iterates
+through each individual character:
 
 ```flix
 instance ForEach[String] {

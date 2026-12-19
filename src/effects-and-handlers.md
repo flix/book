@@ -63,8 +63,7 @@ the following works without issue:
 def main(): Unit \ IO = 
     let l = List#{1, 2, 0, 3};
     run {
-        List.map(x -> println(divide(42, x)), l);
-        ()
+        List.forEach(x -> println(divide(42, x)), l)
     } with handler DivByZero {
         def divByZero(_) = println("Oops: Division by Zero!")
     }
@@ -80,7 +79,8 @@ Oops: Division by Zero!
 
 Because the first two calls to `divide` succeed, whereas the last call will
 raise a `DivByZero` exception. Notably, the Flix type and effect system can
-track the exception effect through the effect polymorphic call to `List.map`.
+track the exception effect through the effect polymorphic call to
+`List.forEach`.
 
 ## Resumable Effects
 

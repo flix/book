@@ -17,28 +17,30 @@ mod Assert {
     def assertFalse(cond: Bool): Unit \ Assert
 
     /// Asserts that `expected` equals `actual`.
-    def assertEq(expected: a, actual: a): Unit \ Assert with Eq[a], ToString[a]
+    def assertEq(expected: {expected = a}, actual: a): Unit \ Assert with Eq[a], ToString[a]
 
     /// Asserts that `unexpected` does not equal `actual`.
-    def assertNeq(unexpected: a, actual: a): Unit \ Assert with Eq[a], ToString[a]
+    def assertNeq(unexpected: {unexpected = a}, actual: a): Unit \ Assert with Eq[a], ToString[a]
 
     /// Asserts that `o` is `Some`.
     def assertSome(o: Option[a]): Unit \ Assert
 
     /// Asserts that `o` is `None`.
-    def assertNone(o: Option[a]): Unit \ Assert with ToString[a]
+    def assertNone(o: Option[a]): Unit \ Assert
 
     /// Asserts that `r` is `Ok`.
-    def assertOk(r: Result[e, a]): Unit \ Assert with ToString[e]
+    def assertOk(r: Result[e, a]): Unit \ Assert
 
     /// Asserts that `r` is `Err`.
-    def assertErr(r: Result[e, a]): Unit \ Assert with ToString[a]
+    def assertErr(r: Result[e, a]): Unit \ Assert
 
     /// Asserts that `ma` is empty.
-    def assertEmpty(ma: m[a]): Unit \ Assert with Foldable[m]
+    def assertEmpty(ma: m[a]): Unit \ { Assert, Foldable.Aef[m] }
+        with Foldable[m], ToString[m[a]]
 
     /// Asserts that `ma` is non-empty.
-    def assertNonEmpty(ma: m[a]): Unit \ Assert with Foldable[m]
+    def assertNonEmpty(ma: m[a]): Unit \ { Assert, Foldable.Aef[m] }
+        with Foldable[m], ToString[m[a]]
 
     /// Unconditionally succeeds with the given message `msg`.
     def success(msg: String): Unit \ Assert

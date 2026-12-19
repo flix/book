@@ -26,10 +26,8 @@ enum Weekday {
 Here `Monday`, `Tuesday` and so on are referred to as
 the *constructors* of the enum.
 
-We can refer to a weekday as `Monday` or
-`Weekday.Monday`.
-The latter is required if we have multiple enums in
-scope with similarly named constructors.
+We refer to a weekday as `Weekday.Monday`, or as
+`Monday` after `use Weekday.Monday`.
 
 We can use pattern matching to destruct an enum
 value.

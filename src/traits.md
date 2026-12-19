@@ -183,14 +183,20 @@ trait Animal[a] {
 If we compile the above trait, Flix reports:
 
 ```
-❌ -- Resolution Error -------------------------------------------------- 
+-- Resolution Error [E9736] -------------------------------------- src/Main.flix
 
->> Unexpected signature 'numberOfGiraffes' which does not mention the type 
->> variable of the trait.
+>> Unexpected signature 'numberOfGiraffes' which does not mention the type variable 'a'.
 
-7 |     pub def numberOfGiraffes(): Int32 
-                ^^^^^^^^^^^
-                unexpected signature.
+3 |     pub def numberOfGiraffes(): Int32 // NOT OK -- does not mention a.
+                ^^^^^^^^^^^^^^^^
+                unexpected signature
+
+Explanation: Every signature in a trait must mention the type variable of the trait.
+
+  trait T[a] {
+      pub def f(x: a): a    // OK
+      pub def g(): Int32    // not OK
+  }
 ```
 
 The problem is that the signature for `numberOfGiraffes` does not mention the
@@ -227,21 +233,20 @@ but we _cannot_ implement instances for e.g.:
 If we try to implement an instance for e.g. `List[Int32]` Flix reports:
 
 ```
-❌ -- Instance Error -------------------------------------------------- 
+-- Instance Error [E1952] ---------------------------------------- src/Main.flix
 
->> Complex instance type 'List[Int32]' in 'Equatable'.
+>> Complex type 'List[Int32]' in instance declaration for trait 'Equatable'.
 
-6 | instance Equatable[List[Int32]] {
+5 | instance Equatable[List[Int32]] {
              ^^^^^^^^^
-             complex instance type
+             expected a type constructor applied to distinct type variables
 
-An instance type must be a type constructor applied to zero or more 
-distinct type variables.
+...
 ```
 
 ## Overlapping Instances
 
-We cannot implement two instances of of the same trait for overlapping types.
+We cannot implement two instances of the same trait for overlapping types.
 
 For example, if we try to implement two instances of `Equatable` for `List[t]`:
 
@@ -258,15 +263,17 @@ instance Equatable[List[t]] {
 then Flix reports:
 
 ```
-❌ -- Instance Error -------------------------------------------------- 
+-- Instance Error [E3178] ---------------------------------------- src/Main.flix
 
->> Overlapping instances for 'Equatable'.
+>> Overlapping instances of 'Equatable' for type 'List'.
 
 1 | instance Equatable[List[t]] {
-              ^^^^^^^^^
-              the first instance was declared here.
-
-4 | instance Equatable[List[t]] {
              ^^^^^^^^^
-             the second instance was declared here.
+             first instance
+
+5 | instance Equatable[List[t]] {
+             ^^^^^^^^^
+             second instance
+
+...
 ```

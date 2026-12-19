@@ -1,11 +1,11 @@
 # Common Problems
 
-- [ToString is not defined on 'a'](#tostring-is-not-defined-on-a)
+- [ToString is not defined on 't0'](#tostring-is-not-defined-on-t0)
 - [Records and Complex Instances](#records-and-complex-instances)
 - [Unexpected kind: expected an effect but found a type](#unexpected-kind-expected-an-effect-but-found-a-type)
 - [Mismatched type arguments for effect](#mismatched-type-arguments-for-effect)
 
-## ToString is not defined on 'a'
+## ToString is not defined on 't0'
 
 Given the program:
 
@@ -18,17 +18,19 @@ def main(): Unit \ IO =
 The Flix compiler reports:
 
 ```
-❌ -- Type Error ---------------------
+-- Type Error [E7249] -------------------------------------------- src/Main.flix
 
->> ToString is not defined on a. [...]
+>> ToString is not defined on t0. Define or derive an instance of ToString.
 
 3 |     println(l)
         ^^^^^^^^^^
         missing ToString instance
+
+...
 ```
 
-The issue is that the empty list has the polymorphic type: `List[a]` for any
-`a`. This means that Flix cannot select the appropriate `ToString` trait
+The issue is that the empty list has the polymorphic type: `List[t0]` for any
+`t0`. This means that Flix cannot select the appropriate `ToString` trait
 instance.
 
 The solution is to specify the type of the empty list. For example, we can write:
@@ -53,13 +55,15 @@ instance Eq[{fstName = String, lstName = String}]
 The Flix compiler reports:
 
 ```
-❌ -- Instance Error --------------------------------------------------
+-- Instance Error [E1952] ---------------------------------------- src/Main.flix
 
->> Complex instance type '{ fstName = String, lstName = String }' in 'Eq'.
+>> Complex type '{ fstName = String, lstName = String }' in instance declaration for trait 'Eq'.
 
 1 | instance Eq[{fstName = String, lstName = String}]
              ^^
-             complex instance type
+             expected a type constructor applied to distinct type variables
+
+...
 ```
 
 This is because, at least for the moment, it is not possible to define
@@ -68,7 +72,9 @@ future. Until then, it is necessary to wrap the record in an algebraic data
 type. For example:
 
 ```flix
-enum Person({fstName = String, lstName = String})
+enum Person {
+    case P({fstName = String, lstName = String})
+}
 ```
 
 and then we can implement `Eq` for the `Person` type:
@@ -76,8 +82,8 @@ and then we can implement `Eq` for the `Person` type:
 ```flix
 instance Eq[Person] {
     pub def eq(x: Person, y: Person): Bool =
-        let Person(r1) = x;
-        let Person(r2) = y;
+        let Person.P(r1) = x;
+        let Person.P(r2) = y;
         r1#fstName == r2#fstName and r1#lstName == r2#lstName
 }
 ```

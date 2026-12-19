@@ -74,7 +74,7 @@ forM(x <- Some(123);  y <- Some(x))
 Here the value of `y` depends on `x`. That is, the computation of `x` and `y`
 are not independent. 
 
-If we try to same with the applicative `forA` expression:
+If we try the same with the applicative `forA` expression:
 
 ```flix
 forA(x <- Some(123); y <- Some(x))
@@ -83,14 +83,14 @@ forA(x <- Some(123); y <- Some(x))
 
 then the Flix compiler emits a compiler error:
 
-```flix
-❌ -- Resolution Error --------------
+```
+-- Resolution Error [E2136] -------------------------------------- src/Main.flix
 
 >> Undefined name 'x'.
 
-10 |         y <- Some(x)
-                       ^
-                       name not found
+2 |     forA(x <- Some(123); y <- Some(x))
+                                       ^
+                                       name not found
 ```
 
 because the computations of `x` and `y` are _independent_ and hence the value of

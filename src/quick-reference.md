@@ -163,7 +163,7 @@ match opt {
 
 match res {
     case Ok(v)  => v
-    case Err(e) => 0
+    case Err(_) => 0
 }
 ```
 

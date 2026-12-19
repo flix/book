@@ -4,36 +4,34 @@ Flix supports [higher-kinded
 types](https://en.wikipedia.org/wiki/Kind_(type_theory)), hence traits can
 abstract over _type constructors_.
 
-For example, we can write a trait that capture iteration over any
-collection of the shape `t[a]` where `t` is a type constructor of kind
- `Type -> Type` and `a` is the element type of kind `Type`:
+For example, the `Functor` trait from the Standard Library captures mapping over
+any collection of the shape `m[a]` where `m` is a type constructor of kind
+`Type -> Type` and `a` is the element type of kind `Type`:
 
 ```flix
-trait ForEach[t: Type -> Type] {
-    pub def forEach(f: a -> Unit \ ef, x: t[a]): Unit \ ef
+trait Functor[m: Type -> Type] {
+    pub def map(f: a -> b \ ef, x: m[a]): m[b] \ ef
 }
 ```
 
 To use higher-kinded types Flix _requires_ us to provide kind annotations, i.e.
-we had to write `t: Type -> Type` to inform Flix that `ForEach` abstracts over
-type constructors.
+the trait has to declare `m: Type -> Type` to inform Flix that `Functor`
+abstracts over type constructors.
 
-We can implement an instance of the `ForEach` trait for `Option`:
+Since `Functor` is already defined, we do not declare it ourselves. The Standard
+Library implements `Functor` for `Option`:
 
 ```flix
-instance ForEach[Option] {
-    pub def forEach(f: a -> Unit \ ef, o: Option[a]): Unit \ ef = match o {
-        case None    => ()
-        case Some(x) => f(x)
-    }
+instance Functor[Option] {
+    pub def map(f: a -> b \ ef, o: Option[a]): Option[b] \ ef = Option.map(f, o)
 }
 ```
 
-and we can implement an instance for `List`:
+and for `List`:
 
 ```flix
-instance ForEach[List] {
-    pub def forEach(f: a -> Unit \ ef, l: List[a]): Unit \ ef = List.forEach(f, l)
+instance Functor[List] {
+    pub def map(f: a -> b \ ef, l: List[a]): List[b] \ ef = List.map(f, l)
 }
 ```
 
@@ -79,37 +77,24 @@ a type parameter or type member to range over an effect.
 In practice higher-kinded types and associated types can be used to define
 similar abstractions.
 
-For example, as we have seen, we can define the `ForEach` trait in two different
-ways:
-
-With a _higher-kinded type_:
-
-```flix
-trait ForEach[t: Type -> Type] {
-    pub def forEach(f: a -> Unit \ ef, x: t[a]): Unit \ ef
-}
-```
-
-and with an _associated type_:
+For example, as we have seen, the Standard Library defines the `ForEach` trait
+with an _associated type_:
 
 ```flix
 trait ForEach[t] {
-    type Elm
-    pub def forEach(f: ForEach.Elm[t] -> Unit \ ef, x: t): Unit \ ef
+    type Elm: Type
+    type Aef: Eff = {}
+    pub def forEach(f: ForEach.Elm[t] -> Unit \ ef, t: t): Unit \ ef + ForEach.Aef[t]
 }
 ```
+
+The trait could instead have been defined with a _higher-kinded type_, like
+`Functor`: with a type parameter `t: Type -> Type` and a `forEach` function that
+takes a collection of type `t[a]`.
 
 In the case of `ForEach`, the definition with an associated type is more
 flexible, since we can implement an instance for `String` with associated
-element type `Char`. However, higher-kinded types are still useful. For example,
-the Flix Standard Library defines the `Functor` trait as:
-
-```flix
-trait Functor[m : Type -> Type] {
-    pub def map(f: a -> b \ ef, x: m[a]): m[b] \ ef
-}
-```
-
-Notably the kind of `m` ensures that every `Functor` implementation is structure
-preserving. That is, we know that when we `map` over e.g. an `Option[a]` then we
-get back an `Option[b]`.
+element type `Char`. However, higher-kinded types are still useful. Notably the
+kind of `m` in the `Functor` trait ensures that every `Functor` implementation
+is structure preserving. That is, we know that when we `map` over e.g. an
+`Option[a]` then we get back an `Option[b]`.

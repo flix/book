@@ -6,7 +6,7 @@ _effects_ work in the same manner, but concern effects.
 
 We motivate the need for associated effects with a simple example.
 
-We can define a trait for types that can be divded:
+We can define a trait for types that can be divided:
 
 ```flix
 trait Dividable[t] {
@@ -38,7 +38,7 @@ instance Dividable[Int32] {
     pub def div(x: Int32, y: Int32): Int32 \ DivByZero = 
         if (y == 0) DivByZero.raise() else x / y
 }
-````
+```
 
 But unfortunately this does not quite work:
 
@@ -93,89 +93,48 @@ instance Dividable[Int32] {
 
 We often want to use associated effects in combination with regions.
 
-Assume we have the `ForEach` trait from before:
+Recall the `ForEach` trait from the Standard Library:
 
 ```flix
 trait ForEach[t] {
-    type Elm
-    pub def forEach(f: ForEach.Elm[t] -> Unit \ ef, x: t): Unit \ ef
+    type Elm: Type
+    type Aef: Eff = {}
+    pub def forEach(f: ForEach.Elm[t] -> Unit \ ef, t: t): Unit \ ef + ForEach.Aef[t]
 }
 ```
 
-As we have seen, we can implement it for e.g. `List[t]` but also `Map[k, v]`.
-But what if we wanted to implement it for e.g. `MutList[t, r]` or `MutSet[t,
-r]`. We can try: 
-
-```flix
-instance ForEach[MutList[t, r]] {
-    type Elm = t
-    pub def forEach(f: t -> Unit \ ef, x: MutList[t, r]): Unit \ ef = 
-        MutList.forEach(f, x)
-}
-```
-
-But Flix reports:
-
-```
--- Type Error [E6216] -------------------------------------------- src/Main.flix
-
->> Unexpected effect 'Read' in function declared as {'ef'}.
-
-8 |     pub def forEach(f: t -> Unit \ ef, x: MutList[t, r]): Unit \ ef = 
-                                                                     ^^
-                                                                     function declared as {'ef'}
-
-9 |         MutList.forEach(f, x)
-            ^^^^^^^^^^^^^^^^^^^^^
-            'Read' used here
-
-Explanation: The function is explicitly declared as {'ef'},
-meaning it may not perform other effects. Since 'Read' is another effect,
-it cannot be used in this function. To fix this, either add Read to {'ef'}
-or remove the use of 'Read' inside the function.
-```
-
-The problem is that `MutList.forEach` has the effect `Read[r]`, but the
-signature of `forEach` in the trait only permits the `ef` effect from the
-function `f`. 
-
-We can solve the problem by extending the `ForEach` trait with an associated effect:
-
-```flix
-trait ForEach[t] {
-    type Elm
-    type Aef: Eff
-    pub def forEach(f: ForEach.Elm[t] -> Unit \ ef, x: t): Unit \ ef + ForEach.Aef[t]
-}
-```
+The trait has instances for immutable collections, such as `List[a]` and
+`Map[k, v]`, but also for mutable collections, such as `MutList[a, r]` and
+`MutSet[a, r]`. Iterating through a mutable collection reads from the heap: for
+example, `MutList.forEach` has the effect `Read[r]`. If the signature of
+`forEach` only permitted the effect `ef` of the function `f`, there could be no
+instance for `MutList[a, r]`. This is why the trait has the associated effect
+`Aef`: each instance specifies the effect of iterating through its collection.
 
 We must specify that `Aef` is an effect with the kind annotation `Aef: Eff`. If
 we don't specify the kind then it defaults to `Type` which is not what we want
-here. 
+here. The trait also gives `Aef` the default `{}`, so an instance that does not
+define `Aef` is pure.
 
-With the updated `ForEach` trait, we can implement it for both `List[t]` and
-`MutList[t]`:
+The instance for `List[a]` uses the default:
 
 ```flix
-instance ForEach[List[t]] {
-    type Elm = t
-    type Aef = {}
-    pub def forEach(f: t -> Unit \ ef, x: List[t]): Unit \ ef = List.forEach(f, x)
+instance ForEach[List[a]] {
+    type Elm = a
+    pub def forEach(f: a -> Unit \ ef, t: List[a]): Unit \ ef = List.forEach(f, t)
 }
 ```
 
-and 
+whereas the instance for `MutList[a, r]` defines `Aef`:
 
 ```flix
-instance ForEach[MutList[t, r]] {
-    type Elm = t
+instance ForEach[MutList[a, r]] {
+    type Elm = a
     type Aef = Read[r]
-    pub def forEach(f: t -> Unit \ ef, x: MutList[t, r]): Unit \ ef + Read[r] = 
-        MutList.forEach(f, x)
+    pub def forEach(f: a -> Unit \ ef, l: MutList[a, r]): Unit \ ef + Read[r] =
+        MutList.forEach(f, l)
 }
 ```
 
-Notice how the implementation for `List[t]` specifies that the associated effect
-is pure, whereas the implementation for `MutList[t, r]` specifies that there is
-a heap effect in region `r`. 
-
+Notice how the instance for `List[a]` is pure, whereas the instance for
+`MutList[a, r]` specifies that there is a heap effect in region `r`.

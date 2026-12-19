@@ -10,6 +10,7 @@ For example, we can write:
 ```flix
 use Sys.Env
 use Time.Clock
+use Time.TimeUnit
 
 def main(): Unit \ { Clock, Env, Logger } =
     let ts = Clock.currentTime(TimeUnit.Milliseconds);
@@ -24,6 +25,7 @@ which the Flix compiler translates to:
 ```flix
 use Sys.Env
 use Time.Clock
+use Time.TimeUnit
 
 def main(): Unit \ IO =
     run {

@@ -115,6 +115,7 @@
 ---
 
 - [Additional Information](./additional-information.md)
+  - [Built with Flix](./built-with-flix.md)
   - [Blog Posts](./blog-posts.md)
   - [Videos](./videos.md)
   - [For LLMs](./for-llms.md)

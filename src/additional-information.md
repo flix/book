@@ -2,6 +2,8 @@
 
 More information about the Flix programming language can be found in:
 
+- A collection of [software built with Flix](./built-with-flix.md) by the
+  community.
 - A series of [blog posts](./blog-posts.md) written by the community.
 - A collection of [videos](./videos.md) of industry and research talks.
 - A page [for LLMs](./for-llms.md) describing changes to Flix since older

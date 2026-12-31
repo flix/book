@@ -274,24 +274,3 @@ If we forget the parentheses and write `1 + 2 ⊔ 3`,
 the Flix compiler reports an error.
 We can, however, chain the same symbol without
 parentheses, as in `1 ⊔ 2 ⊔ 3`.
-
-A math symbol can be declared in a module like any
-other function:
-
-```flix
-mod Lattice {
-    pub def ⊔(x: Int32, y: Int32): Int32 = if (x >= y) x else y
-}
-```
-
-We can then call it with its module prefix, or infix
-by enclosing the qualified name in backticks:
-
-```flix
-Lattice.⊔(1, 2)
-
-1 `Lattice.⊔` 2
-```
-
-> **Note:** The symbols `→`, `⇒`, and `←` are reserved and cannot be used as names.
-> They are not aliases for `->`, `=>`, and `<-`.

@@ -181,9 +181,11 @@ function that expects *one* three tuple `(Int32, Int32, Int32)` argument.
 
 ## Unreachable Cases
 
-Sometimes we know that a case of a pattern match
-cannot occur, but the compiler does not.
-We can use the `bug` function to mark such a case:
+Sometimes we believe that a case of a pattern match
+should never be reached.
+We can use the `bug` function to mark such a case,
+i.e. to state that if it is ever reached then there
+is a bug in the program:
 
 ```flix
 match o {
@@ -192,7 +194,7 @@ match o {
 }
 ```
 
-If the case is reached anyway, `bug` prints its
-message to standard error and crashes the program.
+If the case is reached, `bug` prints its message to
+standard error and crashes the program.
 
 Use of `bug` should be avoided whenever possible.

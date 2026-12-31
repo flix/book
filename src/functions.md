@@ -209,3 +209,89 @@ can be used as follows:
 ```flix
 1 <*> 2
 ```
+
+## Greek Letters
+
+Flix allows lowercase Greek letters in names.
+A Greek letter behaves like an ordinary lowercase
+letter, and can be mixed freely with ASCII letters
+and digits.
+For example:
+
+```flix
+def π(): Float64 = 3.14159
+
+def rotate(θ0: Float64, dθ: Float64): Float64 = θ0 + dθ
+```
+
+We can also use Greek letters for type variables:
+
+```flix
+def id(x: α): α = x
+```
+
+Uppercase Greek letters are not allowed.
+Hence a Greek letter cannot be used to name a type,
+a module, or an effect.
+
+## Math Symbols
+
+A function can also be named with a Unicode math
+symbol or arrow.
+For example:
+
+```flix
+def ⊕(x: Bool, y: Bool): Bool = x != y
+
+def ⊔(x: Int32, y: Int32): Int32 = if (x >= y) x else y
+```
+
+A function named with a math symbol can be used infix:
+
+```flix
+true ⊕ false
+```
+
+which is equivalent to the normal function call:
+
+```flix
+⊕(true, false)
+```
+
+A math name is always a single symbol, i.e. we
+cannot define a function named `⊕⊕`.
+
+Math symbols have no precedence relative to each
+other, nor to the arithmetic operators.
+Hence we must use parentheses when we combine them:
+
+```flix
+(1 + 2) ⊔ 3
+1 + (2 ⊔ 3)
+```
+
+If we forget the parentheses and write `1 + 2 ⊔ 3`,
+the Flix compiler reports an error.
+We can, however, chain the same symbol without
+parentheses, as in `1 ⊔ 2 ⊔ 3`.
+
+A math symbol can be declared in a module like any
+other function:
+
+```flix
+mod Lattice {
+    pub def ⊔(x: Int32, y: Int32): Int32 = if (x >= y) x else y
+}
+```
+
+We can then call it with its module prefix, or infix
+by enclosing the qualified name in backticks:
+
+```flix
+Lattice.⊔(1, 2)
+
+1 `Lattice.⊔` 2
+```
+
+> **Note:** The symbols `→`, `⇒`, and `←` are reserved and cannot be used as names.
+> They are not aliases for `->`, `=>`, and `<-`.

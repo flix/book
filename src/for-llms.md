@@ -525,6 +525,24 @@ def testAdd01(): Unit \ Assert =
 Note: Use `@Test`, not `@test`. Other annotations are similarly uppercase, e.g.
 `@Parallel`, `@Lazy`, `@Tailrec`.
 
+## Use `bug`, Not `bug!` or `unreachable!`
+
+Flix has one function to crash on a broken invariant: `bug`.
+
+&#x274C; **Old (outdated):**
+
+```
+case None => bug!("The value of `o` cannot be empty.")   // Wrong -- Outdated
+case _    => unreachable!()                              // Wrong -- Outdated
+```
+
+&#x2705; **Current (correct, as of Flix 0.82.4):**
+
+```flix
+case None => bug("The value of `o` cannot be empty.")
+case _    => bug("unreachable")
+```
+
 ## Companions Go Inside the Module
 
 A companion of a module is an enum, struct, effect, or trait whose name

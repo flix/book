@@ -61,6 +61,9 @@ A pattern match can always be made exhaustive by
 adding a default case as the last case.
 A default case is written with an underscore
 `case _ => ???`.
+A case that cannot occur can be marked with the
+`bug` function, see
+[Unreachable Cases](./pattern-matching.md#unreachable-cases).
 
 ## Recursive Types
 

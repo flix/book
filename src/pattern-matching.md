@@ -178,3 +178,21 @@ let g = match (x, y, z) -> x + y + z + 42i32
 
 Here `f` is a function that expects *three* `Int32` arguments, whereas `g` is a
 function that expects *one* three tuple `(Int32, Int32, Int32)` argument.
+
+## Unreachable Cases
+
+Sometimes we know that a case of a pattern match
+cannot occur, but the compiler does not.
+We can use the `bug` function to mark such a case:
+
+```flix
+match o {
+    case Some(x) => ...
+    case None    => bug("The value of `o` cannot be empty.")
+}
+```
+
+If the case is reached anyway, `bug` prints its
+message to standard error and crashes the program.
+
+Use of `bug` should be avoided whenever possible.
